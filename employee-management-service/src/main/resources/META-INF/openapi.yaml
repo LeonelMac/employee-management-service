@@ -1,0 +1,727 @@
+openapi: 3.0.3
+info:
+  title: Employee Management API
+  version: 1.0.0
+  description: Employee CRUD and partial name search. All timestamps use UTC. Errors
+    are sanitized.
+servers:
+- url: http://localhost:8080
+paths:
+  /employees:
+    get:
+      operationId: listEmployees
+      summary: List employees, optionally paginated
+      description: 'Allowed roles: READER, ADMIN'
+      tags:
+      - Employees
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              description: Safe request identifier, when the REST filter is reached.
+              schema:
+                type: string
+            Location:
+              description: URI of new employee for a single item only.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+        '400':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: Zero-based; provide together with size.
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+        description: Provide together with page; omitted pair returns all.
+    post:
+      operationId: createEmployees
+      summary: Create one or up to 100 employees atomically
+      description: 'Allowed roles: ADMIN'
+      tags:
+      - Employees
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              description: Safe request identifier, when the REST filter is reached.
+              schema:
+                type: string
+            Location:
+              description: URI of new employee for a single item only.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+        '400':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/CreateEmployee'
+              - type: array
+                minItems: 1
+                maxItems: 100
+                items:
+                  $ref: '#/components/schemas/CreateEmployee'
+            examples:
+              single:
+                value:
+                  firstName: Lucia
+                  middleName: Elena
+                  lastName: Lopez
+                  maternalLastName: Garcia
+                  gender: FEMALE
+                  birthDate: 28-11-2000
+                  position: Backend Developer
+              batch:
+                value:
+                - firstName: Lucia
+                  middleName: Elena
+                  lastName: Lopez
+                  maternalLastName: Garcia
+                  gender: FEMALE
+                  birthDate: 28-11-2000
+                  position: Backend Developer
+                - firstName: Mateo
+                  middleName: Elena
+                  lastName: Lopez
+                  maternalLastName: Garcia
+                  gender: MALE
+                  birthDate: 28-11-2000
+                  position: Backend Developer
+  /employees/search:
+    get:
+      operationId: searchEmployees
+      summary: Partial case-insensitive search of given names
+      description: 'Allowed roles: READER, ADMIN'
+      tags:
+      - Employees
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              description: Safe request identifier, when the REST filter is reached.
+              schema:
+                type: string
+            Location:
+              description: URI of new employee for a single item only.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+        '400':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: name
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: ''
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: Zero-based; provide together with size.
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+        description: Provide together with page; omitted pair returns all.
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      summary: Get an employee by ID
+      description: 'Allowed roles: READER, ADMIN'
+      tags:
+      - Employees
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              description: Safe request identifier, when the REST filter is reached.
+              schema:
+                type: string
+            Location:
+              description: URI of new employee for a single item only.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '400':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: ''
+    put:
+      operationId: updateEmployee
+      summary: Update supplied fields; omitted fields are preserved
+      description: 'Allowed roles: ADMIN'
+      tags:
+      - Employees
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              description: Safe request identifier, when the REST filter is reached.
+              schema:
+                type: string
+            Location:
+              description: URI of new employee for a single item only.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '400':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: ''
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEmployee'
+            example:
+              position: Senior Developer
+              middleName: null
+    delete:
+      operationId: deleteEmployee
+      summary: Physically delete an employee
+      description: 'Allowed roles: ADMIN'
+      tags:
+      - Employees
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              description: Safe request identifier, when the REST filter is reached.
+              schema:
+                type: string
+            Location:
+              description: URI of new employee for a single item only.
+              schema:
+                type: string
+                format: uri
+        '400':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Request failed; authentication/authorization or framework errors
+            may have no problem body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: ''
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateEmployee:
+      type: object
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        middleName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        maternalLastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+        age:
+          type: integer
+          minimum: 0
+          description: Optional consistency check against birthDate in UTC; calculated
+            in responses.
+        gender:
+          type: string
+          enum:
+          - FEMALE
+          - MALE
+          - OTHER
+          - UNSPECIFIED
+        birthDate:
+          type: string
+          pattern: ^\d{2}-\d{2}-\d{4}$
+          example: 28-11-2000
+          description: Strict dd-MM-yyyy, non-future date, year >= 1000.
+        position:
+          type: string
+          minLength: 1
+          maxLength: 150
+        active:
+          type: boolean
+          default: true
+      additionalProperties: false
+      required:
+      - firstName
+      - lastName
+      - gender
+      - birthDate
+      - position
+    UpdateEmployee:
+      type: object
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        middleName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        maternalLastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+        age:
+          type: integer
+          minimum: 0
+          description: Optional consistency check against birthDate in UTC; calculated
+            in responses.
+        gender:
+          type: string
+          enum:
+          - FEMALE
+          - MALE
+          - OTHER
+          - UNSPECIFIED
+        birthDate:
+          type: string
+          pattern: ^\d{2}-\d{2}-\d{4}$
+          example: 28-11-2000
+          description: Strict dd-MM-yyyy, non-future date, year >= 1000.
+        position:
+          type: string
+          minLength: 1
+          maxLength: 150
+        active:
+          type: boolean
+          default: true
+      additionalProperties: false
+      minProperties: 1
+    Employee:
+      type: object
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        middleName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        maternalLastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+          nullable: true
+        age:
+          type: integer
+          minimum: 0
+          readOnly: true
+        gender:
+          type: string
+          enum:
+          - FEMALE
+          - MALE
+          - OTHER
+          - UNSPECIFIED
+        birthDate:
+          type: string
+          pattern: ^\d{2}-\d{2}-\d{4}$
+          example: 28-11-2000
+          description: Strict dd-MM-yyyy, non-future date, year >= 1000.
+        position:
+          type: string
+          minLength: 1
+          maxLength: 150
+        active:
+          type: boolean
+        id:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+      required:
+      - firstName
+      - middleName
+      - lastName
+      - maternalLastName
+      - age
+      - gender
+      - birthDate
+      - position
+      - active
+      - id
+      - createdAt
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - code
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+        instance:
+          type: string

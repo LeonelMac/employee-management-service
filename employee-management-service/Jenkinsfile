@@ -1,0 +1,21 @@
+pipeline {
+    agent any
+    options { timestamps(); disableConcurrentBuilds() }
+    parameters { booleanParam(name: 'RUN_SONAR', defaultValue: false, description: 'Requires configured SonarQube server and webhook') }
+    environment { IMAGE_NAME = 'employee-management-service' }
+    stages {
+        stage('Checkout') { steps { checkout scm } }
+        stage('Verify') { steps { sh 'mvn -B -ntp clean verify'; sh 'mvn -B -ntp -f unit-tests/pom.xml clean test' } }
+        stage('SonarQube') {
+            when { expression { params.RUN_SONAR } }
+            steps { withSonarQubeEnv('SonarQube') { sh 'mvn -B -ntp sonar:sonar -Dsonar.projectKey=employee-management-service' } }
+        }
+        stage('Quality Gate') {
+            when { expression { params.RUN_SONAR } }
+            steps { timeout(time: 10, unit: 'MINUTES') { waitForQualityGate abortPipeline: true } }
+        }
+        stage('Build image') { steps { sh 'docker build -t "$IMAGE_NAME:$BUILD_NUMBER" .' } }
+        stage('Security scan') { steps { sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$IMAGE_NAME:$BUILD_NUMBER"' } }
+    }
+    post { always { junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml,unit-tests/target/surefire-reports/*.xml'; archiveArtifacts allowEmptyArchive: true, artifacts: 'target/jacoco-report/**' } }
+}
